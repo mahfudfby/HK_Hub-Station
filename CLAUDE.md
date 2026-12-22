@@ -110,6 +110,8 @@ Pengguna memilih template lewat dropdown, data tidak berubah saat ganti template
   Hasil `pageDocx`: gambar latar tanpa teks + satu Text Box per baris teks (bisa diedit), berlaku untuk semua template.
   Huruf Arab, font kaligrafi, dan teks miring/transparan sengaja tetap gambar. Setelah mengubah konverter: buka hasilnya di Word asli dan bandingkan dengan PNG.
   Thermal: `ThermalNota` / `ThermalStruk` (PNG 384px untuk 58mm, 576px untuk 80mm, siap RawBT).
+- Batasan html2canvas (PDF/PNG): jangan pakai `underline` pada judul/nama (garis menembus huruf; pakai `border-b`) dan `writing-mode` (pakai `-rotate-90`).
+  Halaman wajib setinggi kertas persis, bila tidak PDF meregang. Template dengan ukuran huruf tetap: ubah ukuran halaman, bukan huruf (contoh `Kwitansi.tsx`).
 - Tema bawaan = TERANG (skrip di `index.html`, tidak mengikuti sistem); gelap hanya bila pengguna memilihnya (`hk:tema`).
 - Data form disimpan di `localStorage` dengan `const STORAGE_KEY = '<slug>:v1';`
   (naikkan `v2` bila bentuk data berubah).

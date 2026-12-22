@@ -17,6 +17,7 @@ export interface KwitansiTemplate {
   render: (props: TemplateRenderProps) => ReactNode;
 }
 
+// Garis bawah memakai border, bukan `underline`: html2canvas menggambar underline menembus huruf.
 // Helper formatters
 function getNominal(d: KwitansiData): string {
   if (d.kosong) return '................................................';
@@ -33,7 +34,7 @@ function getTerbilang(d: KwitansiData): string {
 function MeteraiBox({ compact = false }: { compact?: boolean }) {
   return (
     <div
-      className={`border-2 border-dashed border-amber-600/70 bg-amber-50/80 rounded flex flex-col items-center justify-center text-amber-800 select-none ${
+      className={`border-2 border-dashed border-amber-600/70 bg-amber-50 rounded flex flex-col items-center justify-center text-amber-800 select-none ${
         compact ? 'w-20 h-14 p-1 text-[8px]' : 'w-24 h-16 p-1.5 text-[9px]'
       }`}
     >
@@ -107,7 +108,7 @@ function BonggolKiri({ d }: { d: KwitansiData }) {
             />
           )}
         </div>
-        <div className="font-semibold text-gray-800 text-[10px] underline">{d.namaPenerima}</div>
+        <div className="font-semibold text-gray-800 text-[10px] w-fit mx-auto border-b border-current">{d.namaPenerima}</div>
       </div>
     </div>
   );
@@ -151,7 +152,7 @@ function RenderKlasikBuku({ d }: TemplateRenderProps) {
             </div>
 
             <div className="text-right">
-              <div className="text-2xl font-black tracking-widest uppercase underline">KWITANSI</div>
+              <div className="text-2xl font-black tracking-widest uppercase w-fit ml-auto border-b-2 border-current">KWITANSI</div>
               {d.pakaiNomor && (
                 <div className="text-xs font-mono font-semibold text-gray-800 mt-1">
                   NO: {d.nomor}
@@ -244,7 +245,7 @@ function RenderKlasikBuku({ d }: TemplateRenderProps) {
               )}
             </div>
 
-            <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+            <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
             {d.jabatanPenerima && <div className="text-xs text-gray-600">{d.jabatanPenerima}</div>}
           </div>
         </div>
@@ -374,7 +375,7 @@ function RenderModernNavy({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold text-slate-900 underline text-sm">{d.namaPenerima}</div>
+          <div className="font-bold text-slate-900 w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
           <div className="text-xs text-slate-500">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -463,7 +464,7 @@ function RenderVoucherKas({ d }: TemplateRenderProps) {
         <div className="grid grid-cols-3 border border-gray-700 text-center text-xs divide-x divide-gray-700">
           <div className="p-2 flex flex-col justify-between h-28">
             <div className="font-bold text-gray-700">Penyetor / Pembayar</div>
-            <div className="h-12 flex items-center justify-center">
+            <div className="h-16 flex items-center justify-center">
               {d.ttdPenyetor && (
                 <img src={d.ttdPenyetor} alt="ttd" className="max-h-12 object-contain" style={{ transform: `translate(${oPenyetor.x}px, ${oPenyetor.y}px) scale(${fxPenyetor.z})`, opacity: fxPenyetor.a, mixBlendMode: 'multiply' }} />
               )}
@@ -475,7 +476,7 @@ function RenderVoucherKas({ d }: TemplateRenderProps) {
 
           <div className="p-2 flex flex-col justify-between h-28">
             <div className="font-bold text-gray-700">Kasir / Penerima</div>
-            <div className="h-12 flex items-center justify-center relative">
+            <div className="h-16 flex items-center justify-center relative">
               {d.pakaiMeterai && (
                 <div className="absolute left-1">
                   <MeteraiBox compact />
@@ -503,7 +504,7 @@ function RenderVoucherKas({ d }: TemplateRenderProps) {
 
           <div className="p-2 flex flex-col justify-between h-28">
             <div className="font-bold text-gray-700">Mengetahui / Verifikasi</div>
-            <div className="h-12 flex items-center justify-center">
+            <div className="h-16 flex items-center justify-center">
               {d.statusLunas && <LunasBadge rotated={false} />}
             </div>
             <div className="border-t border-gray-400 pt-1 font-semibold">Bagian Akuntansi</div>
@@ -626,7 +627,7 @@ function RenderEleganEmerald({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm text-emerald-950">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm text-emerald-950">{d.namaPenerima}</div>
           <div className="text-xs text-gray-600">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -696,7 +697,7 @@ function RenderVintageKantor({ d }: TemplateRenderProps) {
             <div className="flex">
               <span className="w-36 font-bold">SUDAH TERIMA DARI</span>
               <span className="mr-2">:</span>
-              <span className="flex-1 underline font-bold">{d.kosong ? '....................' : d.terimaDari}</span>
+              <span className="flex-1 border-b border-current font-bold">{d.kosong ? '....................' : d.terimaDari}</span>
             </div>
             <div className="flex">
               <span className="w-36 font-bold">JUMLAH NOMINAL</span>
@@ -751,7 +752,7 @@ function RenderVintageKantor({ d }: TemplateRenderProps) {
               )}
             </div>
 
-            <div className="font-bold underline">{d.namaPenerima}</div>
+            <div className="font-bold w-fit mx-auto border-b border-current">{d.namaPenerima}</div>
           </div>
         </div>
       </div>
@@ -892,7 +893,7 @@ function RenderBendaharaDinas({ d }: TemplateRenderProps) {
         )}
 
         <div className="text-center my-2">
-          <h2 className="font-bold text-base uppercase tracking-widest underline">K W I T A N S I</h2>
+          <h2 className="font-bold text-base uppercase tracking-widest w-fit mx-auto border-b border-current">K W I T A N S I</h2>
           {d.pakaiNomor && <div className="text-xs font-mono">Nomor Registrasi: {d.nomor}</div>}
         </div>
 
@@ -938,7 +939,7 @@ function RenderBendaharaDinas({ d }: TemplateRenderProps) {
           <div className="text-xs">{d.kota}, {fmtTanggal(d.tanggal)}</div>
           <div className="text-xs font-semibold">Bendahara Pengeluaran / Kasir,</div>
 
-          <div className="h-18 flex items-center justify-center relative my-1">
+          <div className="h-[72px] flex items-center justify-center relative my-1">
             {d.pakaiMeterai && (
               <div className="absolute left-2">
                 <MeteraiBox compact />
@@ -962,7 +963,7 @@ function RenderBendaharaDinas({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
           <div className="text-xs text-gray-700">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -980,7 +981,7 @@ function RenderArsipGanda({ d }: TemplateRenderProps) {
   const fxStempel = fxOf(oStempel, 'stempel');
 
   const MiniReceipt = ({ label, isOriginal }: { label: string; isOriginal: boolean }) => (
-    <div className={`p-4 rounded border ${isOriginal ? 'border-blue-900 bg-white' : 'border-gray-400 bg-amber-50/20'} flex flex-col justify-between h-[48%]`}>
+    <div className={`p-4 rounded border ${isOriginal ? 'border-blue-900 bg-white' : 'border-gray-400 bg-amber-50/20'} flex flex-col justify-between flex-1`}>
       <div className="flex justify-between items-start border-b pb-2">
         <div>
           <span className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase ${isOriginal ? 'bg-blue-900 text-white' : 'bg-gray-600 text-white'}`}>
@@ -1006,14 +1007,10 @@ function RenderArsipGanda({ d }: TemplateRenderProps) {
           <div>{d.metode} {d.bankInfo ? `(${d.bankInfo})` : ''}</div>
           <div className="text-[9px] text-gray-500">Sah jika dibubuhi tanda tangan/cap</div>
         </div>
+        {isOriginal && d.pakaiMeterai && <div className="ml-auto mr-2"><MeteraiBox compact /></div>}
         <div className="text-center w-40 relative">
           <div>{d.kota}, {fmtTanggal(d.tanggal)}</div>
           <div className="h-9 flex items-center justify-center relative my-0.5">
-            {isOriginal && d.pakaiMeterai && (
-              <div className="absolute left-1">
-                <MeteraiBox compact />
-              </div>
-            )}
             {d.stempel && (
               <img
                 src={d.stempel}
@@ -1031,7 +1028,7 @@ function RenderArsipGanda({ d }: TemplateRenderProps) {
               />
             )}
           </div>
-          <div className="font-bold underline text-[10px]">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-[10px]">{d.namaPenerima}</div>
         </div>
       </div>
     </div>
@@ -1140,7 +1137,7 @@ function RenderMonokromBank({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current">{d.namaPenerima}</div>
           <div className="text-[10px]">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -1164,8 +1161,9 @@ function RenderKorporatTegas({ d }: TemplateRenderProps) {
       {/* Bilah Aksen Kiri */}
       <div className="w-12 bg-blue-900 rounded-l-lg flex flex-col justify-between items-center py-6 text-white shrink-0">
         <ShieldCheck size={24} />
-        <div className="rotate-180 writing-vertical-lr text-xs tracking-widest font-bold uppercase opacity-80">
-          OFFICIAL SETTLEMENT
+        {/* Diputar, bukan writing-mode: html2canvas tidak mendukung teks vertikal */}
+        <div className="flex h-52 w-full items-center justify-center">
+          <div className="-rotate-90 whitespace-nowrap text-xs tracking-widest font-bold uppercase">OFFICIAL SETTLEMENT</div>
         </div>
         <div className="text-[10px] font-mono">HK</div>
       </div>
@@ -1252,7 +1250,7 @@ function RenderKorporatTegas({ d }: TemplateRenderProps) {
               )}
             </div>
 
-            <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+            <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
             <div className="text-xs text-gray-500">{d.jabatanPenerima}</div>
           </div>
         </div>
@@ -1379,7 +1377,7 @@ function RenderNotaPembayaran({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
           <div className="text-xs text-gray-500">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -1505,7 +1503,7 @@ function RenderDuaKolomRapi({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
           <div className="text-xs text-gray-500">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -1619,7 +1617,7 @@ function RenderBadgeLunas({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
           <div className="text-xs text-gray-500">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -1726,7 +1724,7 @@ function RenderAksenEmas({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm text-white">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm text-white">{d.namaPenerima}</div>
           <div className="text-xs text-amber-200/70">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -1840,7 +1838,7 @@ function RenderKontemporerKartu({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm text-slate-900">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm text-slate-900">{d.namaPenerima}</div>
           <div className="text-xs text-slate-500">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -1951,7 +1949,7 @@ function RenderGridAkuntansi({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-xs">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-xs">{d.namaPenerima}</div>
           <div className="text-[10px] text-gray-500">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -2048,7 +2046,7 @@ function RenderArsitekturTeknis({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-xs">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-xs">{d.namaPenerima}</div>
         </div>
       </div>
     </div>
@@ -2124,7 +2122,7 @@ function RenderSerahTerimaDana({ d }: TemplateRenderProps) {
               <img src={d.ttdPenyetor} alt="ttd penyetor" className="max-h-14 object-contain" style={{ transform: `translate(${oPenyetor.x}px, ${oPenyetor.y}px) scale(${fxPenyetor.z})`, opacity: fxPenyetor.a, mixBlendMode: 'multiply' }} />
             )}
           </div>
-          <div className="font-bold underline">{d.namaPenyetor || d.terimaDari}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current">{d.namaPenyetor || d.terimaDari}</div>
           <div className="text-[10px] text-gray-600">{d.jabatanPenyetor || 'Penyetor'}</div>
         </div>
 
@@ -2153,7 +2151,7 @@ function RenderSerahTerimaDana({ d }: TemplateRenderProps) {
               />
             )}
           </div>
-          <div className="font-bold underline">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current">{d.namaPenerima}</div>
           <div className="text-[10px] text-gray-600">{d.jabatanPenerima}</div>
         </div>
       </div>
@@ -2260,7 +2258,7 @@ function RenderKopLebarResmi({ d }: TemplateRenderProps) {
               )}
             </div>
 
-            <div className="font-bold underline text-sm">{d.namaPenerima}</div>
+            <div className="font-bold w-fit mx-auto border-b border-current text-sm">{d.namaPenerima}</div>
             <div className="text-xs text-gray-500">{d.jabatanPenerima}</div>
           </div>
         </div>
@@ -2323,7 +2321,7 @@ function RenderDigitalModern({ d }: TemplateRenderProps) {
 
           <div className="bg-slate-900 text-white p-3.5 rounded-xl flex flex-col justify-between">
             <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Total Transaksi</span>
-            <div className="text-lg font-black font-mono text-emerald-400">{getNominal(d)}</div>
+            <div className="text-lg font-black font-mono text-emerald-300">{getNominal(d)}</div>
           </div>
         </div>
 
@@ -2378,7 +2376,7 @@ function RenderDigitalModern({ d }: TemplateRenderProps) {
             )}
           </div>
 
-          <div className="font-bold underline text-sm text-slate-900">{d.namaPenerima}</div>
+          <div className="font-bold w-fit mx-auto border-b border-current text-sm text-slate-900">{d.namaPenerima}</div>
           <div className="text-xs text-slate-500">{d.jabatanPenerima}</div>
         </div>
       </div>
