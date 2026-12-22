@@ -8,7 +8,7 @@ import AutoTextarea from '../../shared/components/AutoTextarea';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import QrisCard from '../../shared/components/QrisCard';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 import { galleryFolder, uploadImage } from '../../shared/lib/cloudinary';
 import { canvasToBlob, saveFile } from '../../shared/lib/saveFile';
 import { printImage } from '../../shared/lib/printImage';
@@ -897,7 +897,7 @@ export default function SlipGaji() {
   const bgBusy = logoShown.busy || signatureShown.busy || managerShown.busy;
   const greyOf = { logo: [logo, setLogo], signature: [signature, setSignature], manager: [managerSignature, setManagerSignature] } as const;
   const bgProps = (key: ImageKey, shown: { busy: boolean }): ImageProps => ({ bg: bg[key], onBg: (v) => setBg((p) => ({ ...p, [key]: v })), bgBusy: shown.busy, grey: { value: greyOf[key][0], onChange: greyOf[key][1], notify: (type, message) => pushToast(type === 'error' ? 'error' : 'success', message) } });
-  const [exporting, setExporting] = useState<'' | 'PNG' | 'PDF'>('');
+  const [exporting, setExporting] = useState<'' | 'PNG' | 'PDF' | 'Word'>('');
   const [printing, setPrinting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -1043,6 +1043,24 @@ export default function SlipGaji() {
     }
   };
 
+  // --- Handler: Export Word ---
+  const handleExportWord = async () => {
+    if (exporting || printing || !slipRef.current) return;
+    setExporting('Word');
+    try {
+      const { savePageDocx } = await import('../../shared/lib/pageDocx');
+      const h = paperDef.roll ? Math.ceil((paperMm.w * slipRef.current.offsetHeight) / page.W) : paperMm.h;
+      await savePageDocx([slipRef.current], { w: paperMm.w, h }, slipFileName());
+      pushToast('success', `Slip gaji diekspor sebagai ${slipFileName()}.docx.`);
+    } catch (error: any) {
+      if (isStaleChunkError(error) && reloadForNewVersion()) return pushToast('success', 'Aplikasi baru saja diperbarui. Memuat ulang… lalu coba lagi.');
+      console.error('Error saat ekspor Word:', error);
+      pushToast('error', `Gagal mengekspor Word slip gaji: ${error?.message || 'proses render gagal.'}`);
+    } finally {
+      setExporting('');
+    }
+  };
+
   const [canvas, setCanvas] = useCanvasMode();
   const [geser, setGeser] = useState('karyawan');
   const userKeys = ['posisi', 'companyName', 'addressLine1', 'addressLine2', 'addressLine3', 'managerName', 'managerTitle', 'logo', 'managerSignature'];
@@ -1066,7 +1084,7 @@ export default function SlipGaji() {
   );
   const unduh = (
     <ExportMenu exporting={exporting || printing} disabled={bgBusy}
-      onRun={(k) => (k === 'PNG' ? handleExport() : k === 'PDF' ? handleExportPdf() : handlePrint())} />
+      onRun={(k) => (k === 'PNG' ? handleExport() : k === 'PDF' ? handleExportPdf() : k === 'Word' ? handleExportWord() : handlePrint())} />
   );
   // --- Render ---
   return (
@@ -1115,7 +1133,7 @@ export default function SlipGaji() {
 
           {/* Render — Preview Slip */}
           <div className="slip-card bg-white p-2 md:p-4 rounded-xl shadow-lg lg:col-span-1 min-w-0">
-            <FitPreview>
+            <FitPreview><ExportFab exporting={exporting || printing} disabled={bgBusy} onRun={(k) => (k === 'PNG' ? handleExport() : k === 'PDF' ? handleExportPdf() : k === 'Word' ? handleExportWord() : handlePrint())} />
               <SlipPreview slipRef={slipRef} form={shown.form} calc={shown.calc} logo={logoShown.src} t={tpl} k={k} page={page}
                 // template kosongan: tanpa gambar tanda tangan (ditandatangani basah)
                 signature={form.kosong ? '' : signatureShown.src} managerSignature={form.kosong ? '' : managerShown.src} />

@@ -102,8 +102,15 @@ Pengguna memilih template lewat dropdown, data tidak berubah saat ganti template
 - **Wajib ekspor PDF, PNG, dan Print** (semua menu sudah punya ketiganya).
   Surat: `useLetterExport` dari `shared/components/LetterKit` + `<ExportMenu exporting disabled onRun={run} />` dari
   `shared/components/ExportMenu`: SATU tombol hijau menyala "DOWNLOAD Here !" berisi pilihan Gambar (PNG), PDF, Print.
-  Gambar & PDF selalu lewat pop-up QRIS + hitung mundur 4 titik; Print langsung. Jangan membuat tombol unduh terpisah.
+  Gambar, PDF & Word selalu lewat pop-up QRIS + hitung mundur 4 titik; Print langsung. Jangan membuat tombol unduh terpisah.
+  **Tombol bulat melayang** (panah ke bawah, kanan bawah; PDF / Gambar / Word) WAJIB ada di semua menu: `<ExportFab />` dari file yang sama,
+  props sama dengan `ExportMenu`, ditaruh tepat di dalam `<FitPreview>` agar tampil di mode Isi Formulir maupun Edit Tampilan.
+  Jadi `onRun` WAJIB menangani `'Word'`: `useLetterExport` & `usePagesExport` sudah otomatis; handler sendiri memanggil
+  `savePageDocx(pages, paper, fileName)` dari `shared/lib/pageDocx.ts` (contoh: Slip Gaji, SPBU). Menu CV memakai `buildCvDocx`.
+  Hasil `pageDocx`: gambar latar tanpa teks + satu Text Box per baris teks (bisa diedit), berlaku untuk semua template.
+  Huruf Arab, font kaligrafi, dan teks miring/transparan sengaja tetap gambar. Setelah mengubah konverter: buka hasilnya di Word asli dan bandingkan dengan PNG.
   Thermal: `ThermalNota` / `ThermalStruk` (PNG 384px untuk 58mm, 576px untuk 80mm, siap RawBT).
+- Tema bawaan = TERANG (skrip di `index.html`, tidak mengikuti sistem); gelap hanya bila pengguna memilihnya (`hk:tema`).
 - Data form disimpan di `localStorage` dengan `const STORAGE_KEY = '<slug>:v1';`
   (naikkan `v2` bila bentuk data berubah).
 - Menu internal (mis. `/spbu/edit`) pindah lewat `navigate()`, bukan `useState`,
@@ -154,7 +161,7 @@ nota thermal → `src/pages/tiket-travel-58mm/` (cukup 5 baris memakai `ThermalS
 - Isian selalu Bahasa Indonesia; pilihan English memanggil `/api/translate` (cache di `shared/lib/translate.ts`).
   Nama, perusahaan, institusi, email, situs, alamat TIDAK diterjemahkan; bulan/periode diterjemahkan lokal (`periodeEn`).
 - ATS: tanpa foto, hitam putih. PDF/PNG biasa berupa gambar; tombol "PDF Teks Asli (ATS)" memakai cetak browser (teks asli).
-- **ATURAN DOCX (wajib untuk menu yang punya preview dokumen): isi file Word 100% persis preview, memakai Shape dan Text Box.**
+- **ATURAN DOCX (menu CV; menu lain memakai `pageDocx.ts`): isi file Word 100% persis preview, memakai Shape dan Text Box.**
   Tombol "Unduh DOCX (bisa diedit)" memakai `shared/lib/cvDocx.ts` yang MEMBACA DOM halaman preview (`[data-page]`):
   tiap kotak/garis/foto/bulatan menjadi Shape (DrawingML `wps`, terjangkar ke halaman), tiap blok teks menjadi Text Box
   di posisi yang sama (teks tetap bisa diedit, mis. koreksi terjemahan). Jangan membuat DOCX satu-kolom terpisah dari preview.

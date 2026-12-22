@@ -16,7 +16,7 @@ import { orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { useBgRemoved } from '../../shared/lib/removeBg';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Keterangan Tidak Mampu (SKTM) dari Kelurahan: kop pemerintah, data warga, dasar pengantar RT/RW,
 // keperluan & masa berlaku; ditandatangani Lurah (opsional diketahui Camat).
@@ -260,7 +260,7 @@ export default function SuratKeteranganTidakMampu() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <LayoutLetter layout={f.gaya} k={k * pg.f * 0.86} W={pg.W} H={pg.H} pf={pg.f}
                 doc={buildDoc({ ...f, logo: logo.src, ttd: ttd.src, stempel: stempel.src, ttdCamat: ttdCamat.src, stempelCamat: stempelCamat.src })} />

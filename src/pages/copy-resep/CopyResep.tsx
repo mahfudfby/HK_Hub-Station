@@ -19,7 +19,7 @@ import { CanvasPanel, ModeTabs, useCanvasMode } from '../../shared/components/Ca
 import SharedGallery from '../../shared/components/SharedGallery';
 import DocOptions, { nomorTampil } from '../../shared/components/DocOptions';
 import FormSection from '../../shared/components/FormSection';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Copy resep / salinan resep (A5): hanya untuk akun login. Kop diisi sendiri oleh apotek / instalasi farmasi pemakai.
 // Semua isian data memakai font tulisan tangan Latin (Google Fonts) supaya menyerupai tulisan tangan di atas formulir cetak.
@@ -419,7 +419,7 @@ function Editor({ user, notify }: { user: User; notify: Notify }) {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <Letter f={tampilKosong({ ...f, logo: logo.src, ttd: ttd.src, stempel: stempel.src })} k={k * pg.f} W={pg.W} H={pg.H} pf={pg.f} />
             </div>

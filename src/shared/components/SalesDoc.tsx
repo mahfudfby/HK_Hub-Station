@@ -18,7 +18,7 @@ import { cssFamily, loadGoogleFont, useGoogleFonts, type WebFont } from '../lib/
 import FormSection from './FormSection';
 import KontakFields from './KontakFields';
 import TemplateRibbon from './TemplateRibbon';
-import { ExportMenu } from './ExportMenu';
+import { ExportFab, ExportMenu } from './ExportMenu';
 
 // Generator Invoice & Faktur Penjualan: satu mesin, beberapa template gaya, ukuran kertas & orientasi bebas.
 
@@ -826,7 +826,7 @@ export default function SalesDoc({ kind }: { kind: DocKind }) {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={ref} className="w-max shadow-lg">
               <DocView d={{ ...d, logo: logo.src, ttd: d.kosong ? '' : ttd.src, stempel: d.kosong ? '' : stempel.src, ttdPenerima: d.kosong ? '' : ttdPenerima.src }} kind={kind} c={c} fs={fs} pad={pad} w={W} h={H} short={H < 600} />
             </div>

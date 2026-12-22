@@ -19,7 +19,7 @@ import { CanvasPanel, ModeTabs, useCanvasMode } from '../../shared/components/Ca
 import SharedGallery from '../../shared/components/SharedGallery';
 import DocOptions from '../../shared/components/DocOptions';
 import FormSection from '../../shared/components/FormSection';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat keterangan dokter: hanya untuk akun admin (login lewat tombol mengambang / halaman /login).
 
@@ -395,7 +395,7 @@ function Editor({ user, notify }: { user: User; notify: Notify }) {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={logo.busy || ttd.busy || stempel.busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <Letter f={tampilKosong({ ...f, logo: logo.src, ttd: ttd.src, stempel: stempel.src })} k={k * pg.f} W={pg.W} H={pg.H} pf={pg.f} />
             </div>

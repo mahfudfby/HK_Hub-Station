@@ -13,7 +13,7 @@ import DocOptions, { TITIK } from '../../shared/components/DocOptions';
 import { InfoRows, LayoutLetter, LayoutPicker, P, type LayoutDoc, type LayoutSigner } from '../../shared/components/LetterLayouts';
 import { useBgRemoved } from '../../shared/lib/removeBg';
 import FormSection from '../../shared/components/FormSection';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Pengunduran Diri (resign profesional): surat pribadi berkop karyawan, tanpa nomor dokumen.
 // Menu berdiri sendiri (form & penyimpanan terpisah). Bahan bersama: tata letak (LetterLayouts), kertas/ekspor (LetterKit).
@@ -240,7 +240,7 @@ export default function SuratPengunduranDiri() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <LayoutLetter layout={f.gaya} doc={buildDoc({ ...f, logo: logo.src, ttd: ttd.src, ttdAtasan: ttdAtasan.src })} k={k * pg.f * 0.86} W={pg.W} H={pg.H} pf={pg.f} />
             </div>

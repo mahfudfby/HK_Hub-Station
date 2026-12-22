@@ -16,7 +16,7 @@ import { cssFamily, useGoogleFonts, type WebFont } from '../../shared/lib/fonts'
 import { TextSizeSlider, useFitScale } from '../../shared/components/TextScale';
 import FormSection from '../../shared/components/FormSection';
 import TemplateRibbon from '../../shared/components/TemplateRibbon';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Resi / label pengiriman untuk printer thermal 80mm (gaya label marketplace, tanpa merek).
 // Lebar 288px × skala 2 = PNG 576px = lebar titik cetak printer 80mm. Barcode Code 128 dibuat otomatis dari nomor.
@@ -505,7 +505,7 @@ export default function Resi80() {
 
           <div className="bg-white rounded-2xl shadow p-4 min-w-0">
             <p className="mb-2 text-xs text-gray-500 text-center">{g.def.label}{g.def.fixed ? '' : r.landscape ? ' • Landscape' : ' • Vertikal'} • PNG {g.roll ? `lebar ${g.W * 2}px` : `${g.W * 2}×${g.H * 2}px`}</p>
-            <FitPreview>
+            <FitPreview><ExportFab exporting={exporting} disabled={logo.busy} onRun={run} />
               <div ref={ref} className="w-max shadow-md mx-auto">
                 <Label r={{ ...r, logo: logo.src }} k={k} g={g} />
               </div>

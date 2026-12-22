@@ -13,7 +13,7 @@ import { isStaleChunkError, reloadForNewVersion } from '../lib/staleChunk';
 // Bahan bersama surat dokter (A5): ukuran halaman, font, isian data, form, dan ekspor PDF/PNG/Print.
 
 export type Notify = (type: ToastType, message: string) => void;
-export type ExportKind = 'PDF' | 'PNG' | 'Print';
+export type ExportKind = 'PDF' | 'PNG' | 'Word' | 'Print';
 
 // Halaman terkunci A5 asli @96 DPI (148×210 mm = 559×794 px): teks 13px ≈ 10pt di kertas
 export const PAGE_W = 559;
@@ -131,6 +131,7 @@ export function PaperPicker({ paper, landscape, onPaper, onLandscape }: {
 // Render halaman (ukuran px tetap) ke PNG/PDF/Print sesuai ukuran kertas; tidak bergantung layar/zoom perangkat.
 // scale 3 ≈ 288 DPI di kertas.
 export async function exportPage(page: HTMLElement, kind: ExportKind, fileName: string, paper: Paper, scale = 3) {
+  if (kind === 'Word') return (await import('../lib/pageDocx')).savePageDocx([page], paper, fileName);
   await fontsReady(); // font dokumen (termasuk Google Fonts template) wajib termuat agar tata letak sama di semua perangkat
   const width = page.offsetWidth;
   const height = page.offsetHeight;
@@ -154,7 +155,7 @@ export function useLetterExport(getPage: () => HTMLElement, fileName: string, no
     try {
       const page = getPage();
       await exportPage(page, kind, fileName, typeof paper === 'function' ? paper(page) : paper, scale);
-      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : `${fileName}.${kind.toLowerCase()} berhasil diunduh.`);
+      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : `${fileName}.${kind === 'Word' ? 'docx' : kind.toLowerCase()} berhasil diunduh.`);
     } catch (err: any) {
       if (isStaleChunkError(err) && reloadForNewVersion()) {
         notify('info', 'Aplikasi baru saja diperbarui. Memuat ulang… lalu tekan Unduh sekali lagi.');

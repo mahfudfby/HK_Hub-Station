@@ -21,7 +21,7 @@ import { useBgRemoved } from '../../shared/lib/removeBg';
 import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { num, rupiah, terbilangRupiah } from '../../shared/lib/money';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Perjanjian Hutang Piutang: pemberi pinjaman (PIHAK PERTAMA) & peminjam (PIHAK KEDUA), pasal-pasal
 // bisa diedit, jadwal cicilan otomatis, saksi opsional, dan lampiran foto bukti di halaman terpisah.
@@ -687,7 +687,7 @@ export default function SuratPerjanjianHutangPiutang() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max flex flex-col gap-6">
               {pages}
               {fotoPageEls}

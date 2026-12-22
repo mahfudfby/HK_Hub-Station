@@ -17,7 +17,7 @@ import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { terbilangRupiah } from '../../shared/lib/money';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Izin Tidak Masuk Kerja: permohonan izin dari karyawan kepada atasan/HRD.
 // Kop bisa kop perusahaan (formulir perusahaan) atau kop pribadi karyawan. Tata letak dari LetterLayouts.
@@ -297,7 +297,7 @@ export default function SuratIzinTidakMasukKerja() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <LayoutLetter layout={f.gaya} doc={doc} k={kk} W={pg.W} H={pg.H} pf={pg.f} />
             </div>

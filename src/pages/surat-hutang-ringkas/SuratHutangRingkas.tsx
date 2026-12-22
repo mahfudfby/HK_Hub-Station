@@ -20,7 +20,7 @@ import { useBgRemoved } from '../../shared/lib/removeBg';
 import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { num, rupiah, terbilangRupiah } from '../../shared/lib/money';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Pernyataan Hutang (ringkas, 1 halaman): PIHAK PERTAMA berhutang kepada PIHAK KEDUA, janji lunas
 // sekaligus / dicicil sampai tanggal tertentu, sanksi bila lewat batas. Tanpa pasal; saksi & lampiran foto opsional.
@@ -497,7 +497,7 @@ export default function SuratHutangRingkas() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max flex flex-col gap-6">
               <div data-page className="shadow-lg" style={pageBox}>
                 <LayoutLetter layout={f.gaya} doc={doc} k={kk} W={pg.W} H={pg.H} pf={pg.f} />

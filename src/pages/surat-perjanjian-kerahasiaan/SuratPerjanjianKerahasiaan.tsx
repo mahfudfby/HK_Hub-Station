@@ -19,7 +19,7 @@ import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import FormSection, { NarrativeField } from '../../shared/components/FormSection';
 import { LampiranField, lampiranTeks } from '../surat-kontrak-kerja/Lampiran';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Perjanjian Kerahasiaan (NDA) Karyawan: pasal-pasal bisa diedit/ditambah/dihapus/diurutkan,
 // dokumen panjang berlanjut otomatis ke halaman berikut (paginasi milik Kontrak Kerja). Tata letak dari LetterLayouts.
@@ -387,7 +387,7 @@ export default function SuratPerjanjianKerahasiaan() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max flex flex-col gap-6">
               {pages}
             </div>

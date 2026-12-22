@@ -6,9 +6,9 @@
 // memakai font Arial/Times (metrik sama dengan Arimo/Tinos) tetapi tetap bisa berbeda tipis; ratakan manual bila perlu.
 
 const EMU = 9525; // 1 px (96 dpi) = 9525 EMU
-const emu = (n: number) => Math.round(n * EMU);
+export const emu = (n: number) => Math.round(n * EMU);
 const tw = (n: number) => Math.round(n * 15); // px -> twips
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 type R = { x: number; y: number; w: number; h: number };
 type Rgba = { hex: string; a: number };
@@ -24,14 +24,14 @@ export function parseColor(s: string): Rgba | null {
 const solid = (c: Rgba) => `<a:solidFill><a:srgbClr val="${c.hex}">${c.a < 1 ? `<a:alpha val="${Math.round(c.a * 100000)}"/>` : ''}</a:srgbClr></a:solidFill>`;
 
 // Pembangun satu dokumen: menampung shape, gambar, dan relasi
-class Doc {
+export class Doc {
   id = 0;
   z = 0;
   media = new Map<string, { rid: string; name: string; bytes: Uint8Array; ext: string }>();
 
-  anchor(r: R, kind: 'shape' | 'text', spPr: string, body: string): string {
+  anchor(r: R, kind: 'shape' | 'text', spPr: string, body: string, behind = false): string {
     const n = ++this.id;
-    return `<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${++this.z}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${emu(r.x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${emu(r.y)}</wp:posOffset></wp:positionV><wp:extent cx="${emu(r.w)}" cy="${emu(r.h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${n}" name="${kind === 'text' ? 'Text Box' : 'Shape'} ${n}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr${kind === 'text' ? ' txBox="1"' : ''}/>${spPr}${body}</wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+    return `<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${++this.z}" behindDoc="${behind ? 1 : 0}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${emu(r.x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${emu(r.y)}</wp:posOffset></wp:positionV><wp:extent cx="${emu(r.w)}" cy="${emu(r.h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${n}" name="${kind === 'text' ? 'Text Box' : 'Shape'} ${n}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr${kind === 'text' ? ' txBox="1"' : ''}/>${spPr}${body}</wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
   }
 
   spPr(r: R, geom: string, adj: string, fill: string, ln: string) {
@@ -70,7 +70,7 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((ok, no) => {
   i.src = src;
 });
 
-const FONT_MAP: Record<string, { name: string; mf: number }> = {
+export const FONT_MAP: Record<string, { name: string; mf: number }> = {
   arimo: { name: 'Arial', mf: 1.117 }, arial: { name: 'Arial', mf: 1.117 }, helvetica: { name: 'Arial', mf: 1.117 },
   tinos: { name: 'Times New Roman', mf: 1.107 }, times: { name: 'Times New Roman', mf: 1.107 }, 'times new roman': { name: 'Times New Roman', mf: 1.107 },
 };
@@ -181,19 +181,25 @@ const FILES = {
 
 // pages: elemen [data-page] dari preview; W/H: ukuran halaman (px)
 export async function buildCvDocx(pages: HTMLElement[], W: number, H: number, lang: 'id-ID' | 'en-US' = 'id-ID'): Promise<Blob> {
-  const { zipSync, strToU8 } = await import('fflate');
   const d = new Doc();
   const body: string[] = [];
-  for (const [i, page] of pages.entries()) {
+  for (const page of pages) {
     const pr = page.getBoundingClientRect();
     const s = pr.width / page.offsetWidth || 1; // preview boleh diperkecil (transform): kembalikan ke ukuran asli
     let shapes = '';
     for (const c of Array.from(page.children)) shapes += await walk(d, c as HTMLElement, page, pr, s);
-    // satu paragraf per halaman menjadi jangkar semua shape; paragraf kecil agar tidak menambah halaman kosong
-    body.push(`<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${shapes}</w:p>`);
+    body.push(shapes);
   }
+  return packDocx(d, body, W, H, lang);
+}
+
+// shapes: isi (anchor) tiap halaman; W/H: ukuran halaman (px)
+export async function packDocx(d: Doc, shapes: string[], W: number, H: number, lang: string): Promise<Blob> {
+  const { zipSync, strToU8 } = await import('fflate');
+  // satu paragraf per halaman menjadi jangkar semua shape; paragraf kecil agar tidak menambah halaman kosong
+  const body = shapes.map((s, i) => `<w:p><w:pPr>${i ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${s}</w:p>`);
   const imgs = [...d.media.values()];
-  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="${tw(W)}" w:h="${tw(H)}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="${tw(W)}" w:h="${tw(H)}"${W > H ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>`;
   const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>${imgs.map((m) => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`).join('')}</Relationships>`;
   const files: Record<string, Uint8Array> = {

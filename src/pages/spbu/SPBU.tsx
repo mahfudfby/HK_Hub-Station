@@ -3,7 +3,7 @@ import AutoTextarea from '../../shared/components/AutoTextarea';
 import FormSection from '../../shared/components/FormSection';
 import { firebaseConfig } from '../../shared/lib/firebase';
 import QrisCard from '../../shared/components/QrisCard';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 import { CanvasPanel, ModeTabs, useCanvasMode } from '../../shared/components/CanvasMode';
 import { Toast } from '../../shared/components/Feedback';
 import { canvasToBlob, saveFile } from '../../shared/lib/saveFile';
@@ -1003,6 +1003,24 @@ const App = () => {
         }
     }, [isLibReady, isProcessing, generateCanvas, transactionData, displayFeedback, paperMm.w]);
 
+    const handleExportWord = useCallback(async () => {
+        if (isProcessing) return;
+        setIsProcessing(true);
+        displayFeedback('Membuat file Word...', 'loading');
+        try {
+            const el = document.getElementById('receipt-preview');
+            if (!el) throw new Error('Tampilan nota tidak ditemukan.');
+            const { savePageDocx } = await import('../../shared/lib/pageDocx');
+            await savePageDocx([el], { w: paperMm.w, h: (paperMm.w * el.offsetHeight) / el.offsetWidth }, `Nota-${transactionData.noTrans}-${transactionData.nopol}`);
+            displayFeedback('Word berhasil diexport!', 'success');
+        } catch (e) {
+            console.error('Export Word Error:', e);
+            displayFeedback(`Gagal export Word: ${e.message}`, 'error');
+        } finally {
+            setIsProcessing(false);
+        }
+    }, [isProcessing, transactionData, displayFeedback, paperMm.w]);
+
     const handlePrintReceipt = useCallback(async () => {
         if (!isLibReady || isProcessing) return;
         setIsProcessing(true);
@@ -1071,7 +1089,7 @@ const App = () => {
         <div className="mb-6 p-4 bg-white rounded-xl shadow-2xl border-t-4 border-indigo-600">
             <h2 className="text-xl font-bold mb-3 text-indigo-700">{canvas ? 'Preview' : '3. Preview'}</h2>
             <div className="bg-gray-100 border border-dashed p-4">
-                <FitPreview>{ReceiptPreviewComponent()}</FitPreview>
+                <FitPreview><ExportFab exporting={isProcessing || !isLibReady} disabled={isAiGenerating} onRun={(k) => (k === 'PNG' ? handleExportImage() : k === 'PDF' ? handleExportPdf() : k === 'Word' ? handleExportWord() : handlePrintReceipt())} />{ReceiptPreviewComponent()}</FitPreview>
             </div>
         </div>
     );
@@ -1095,7 +1113,7 @@ const App = () => {
     const unduh = (
         <>
                 <ExportMenu exporting={isProcessing || !isLibReady} disabled={isAiGenerating}
-                    onRun={(k) => (k === 'PNG' ? handleExportImage() : k === 'PDF' ? handleExportPdf() : handlePrintReceipt())} />
+                    onRun={(k) => (k === 'PNG' ? handleExportImage() : k === 'PDF' ? handleExportPdf() : k === 'Word' ? handleExportWord() : handlePrintReceipt())} />
         </>
     );
     // Galeri selalu tampil & dipisah per kategori. Pilihan logo langsung terlihat di nota;

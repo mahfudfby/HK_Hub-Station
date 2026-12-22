@@ -14,7 +14,7 @@ import { cssFamily, useGoogleFonts } from '../lib/fonts';
 import { TextSizeSlider, useFitScale } from './TextScale';
 import DocOptions, { TITIK_PENDEK } from './DocOptions';
 import FormSection from './FormSection';
-import { ExportMenu } from './ExportMenu';
+import { ExportFab, ExportMenu } from './ExportMenu';
 
 // Struk / karcis thermal 58mm gaya struk transaksi bergerbang: kop berlogo, lokasi, tanggal & kode, nomor seri,
 // rincian perjalanan/kendaraan, golongan + tarif (besar), pembayaran & sisa saldo.
@@ -366,7 +366,7 @@ export default function ThermalStruk({ kind }: { kind: StrukKind }) {
 
           <div className="bg-white rounded-2xl shadow p-4 min-w-0">
             <p className="mb-2 text-xs text-gray-500 text-center">{paperOf(n.paper, 'T58').label}{T.roll ? ` • PNG ${T.px * 2}px untuk printer thermal` : ''}</p>
-            <FitPreview>
+            <FitPreview><ExportFab exporting={exporting} disabled={logo.busy} onRun={run} />
               <div ref={ref} className="w-max shadow-md mx-auto">
                 <Receipt n={{ ...n, logo: logo.src }} kind={kind} T={T} k={k} />
               </div>

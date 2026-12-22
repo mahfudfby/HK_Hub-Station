@@ -17,7 +17,7 @@ import { num, rupiah, terbilangRupiah } from '../../shared/lib/money';
 import { useBgRemoved } from '../../shared/lib/removeBg';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Keterangan Penghasilan dari Kelurahan: kop pemerintah, data warga, penghasilan rata-rata per bulan
 // (Rupiah + terbilang), dasar pengantar RT/RW & keperluan; ditandatangani Lurah (opsional ttd pemohon di kiri).
@@ -251,7 +251,7 @@ export default function SuratKeteranganPenghasilan() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <LayoutLetter layout={f.gaya} k={k * pg.f * 0.86} W={pg.W} H={pg.H} pf={pg.f}
                 doc={buildDoc({ ...f, logo: logo.src, ttd: ttd.src, stempel: stempel.src, ttdPemohon: ttdPemohon.src })} />
