@@ -176,6 +176,22 @@ export function unfitPreview(doc: Document) {
   doc.querySelectorAll<HTMLElement>('[data-fit-preview]').forEach((el) => (el.style.transform = 'none'));
   showHyphens(doc);
   doc.querySelectorAll<HTMLElement>('[data-fit-preview] *').forEach((el) => (el.style.boxShadow = 'none'));
+  liftInlineBoxes(doc);
+}
+
+// html2canvas melukis kotak inline-block/inline-flex SESUDAH blok di dalamnya, jadi latarnya menutupi teks sendiri.
+// z-index membuat kotak itu lapisan sendiri: latar dulu, baru isinya.
+function liftInlineBoxes(doc: Document) {
+  const view = doc.defaultView;
+  if (!view) return;
+  doc.querySelectorAll<HTMLElement>('[data-fit-preview] *').forEach((el) => {
+    if (!el.childElementCount) return;
+    const cs = view.getComputedStyle(el);
+    if (!cs.display.startsWith('inline-') || cs.position !== 'static') return;
+    if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none') return;
+    el.style.position = 'relative';
+    el.style.zIndex = '0';
+  });
 }
 
 // html2canvas tidak menggambar tanda penggal otomatis: soft hyphen yang jatuh di ujung baris diganti "-" sungguhan
