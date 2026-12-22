@@ -16,7 +16,7 @@ import { TextSizeSlider, useFitScale } from './TextScale';
 import DocOptions, { nomorTampil, TITIK } from './DocOptions';
 import FormSection from './FormSection';
 import TemplateRibbon from './TemplateRibbon';
-import { ExportMenu } from './ExportMenu';
+import { ExportFab, ExportMenu } from './ExportMenu';
 
 // Nota pembelian untuk printer thermal 58mm / 80mm.
 // Lebar nota × skala 2 = lebar titik cetak printer: 58mm → 192px → PNG 384px (±32 karakter/baris),
@@ -614,7 +614,7 @@ export default function ThermalNota({ mm }: { mm: ThermalWidth }) {
 
           <div className="bg-white rounded-2xl shadow p-4 min-w-0">
             <p className="mb-2 text-xs text-gray-500 text-center">{paperOf(n.paper, `T${mm}`).label}{T.roll ? ` • PNG ${T.px * 2}px untuk printer thermal` : ''}</p>
-            <FitPreview>
+            <FitPreview><ExportFab exporting={exporting} disabled={logo.busy} onRun={run} />
               <div ref={ref} className="w-max shadow-md mx-auto">
                 <Receipt n={{ ...n, logo: logo.src }} T={T} k={k} />
               </div>

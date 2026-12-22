@@ -15,7 +15,7 @@ import { num, rupiah } from '../../shared/lib/money';
 import { orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { cssFamily, useGoogleFonts, type WebFont } from '../../shared/lib/fonts';
 import FormSection from '../../shared/components/FormSection';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Custom Invoices Toko Online: nota pesanan gaya marketplace untuk toko online milik pengguna.
 // Sengaja generik: tanpa logo/nama/alamat/NPWP marketplace mana pun; identitas diisi sendiri oleh penjual.
@@ -471,7 +471,7 @@ export default function InvoiceTokoOnline() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={ref} className="w-max shadow-lg">
               <NotaView n={{ ...n, logo: logo.src, ttd: n.kosong ? '' : ttd.src, stempel: n.kosong ? '' : stempel.src }} c={c} fs={fs} w={W} h={H} pad={pad} />
             </div>

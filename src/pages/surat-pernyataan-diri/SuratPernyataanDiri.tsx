@@ -15,7 +15,7 @@ import { InfoRows, LayoutLetter, LayoutPicker, P, type LayoutDoc, type LayoutSig
 import { randomDocNo } from '../../shared/lib/docNumber';
 import { useBgRemoved } from '../../shared/lib/removeBg';
 import FormSection from '../../shared/components/FormSection';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Pernyataan Diri: pernyataan pribadi bermeterai (Rp10.000), berkop pribadi, nomor opsional (boleh dikosongkan).
 // Menu berdiri sendiri (form & penyimpanan terpisah). Bahan bersama: tata letak (LetterLayouts), kertas/ekspor (LetterKit).
@@ -285,7 +285,7 @@ export default function SuratPernyataanDiri() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <LayoutLetter layout={f.gaya} doc={buildDoc({ ...f, logo: logo.src, ttd: ttd.src, ttdSaksi1: ttdSaksi1.src, ttdSaksi2: ttdSaksi2.src })} k={k * pg.f * 0.86} W={pg.W} H={pg.H} pf={pg.f} />
             </div>

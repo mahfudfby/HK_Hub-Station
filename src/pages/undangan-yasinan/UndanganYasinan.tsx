@@ -15,7 +15,7 @@ import { Lembar, useTplFonts, type Isi } from './Lipat3';
 import { TEMPLATES, getTpl } from './templates';
 import FormSection from '../../shared/components/FormSection';
 import TemplateRibbon from '../../shared/components/TemplateRibbon';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Undangan Yasinan & Tahlilan lipat 3 dalam 1 halaman. Kertas landscape = 3 kolom tegak; kertas vertikal = 3 baris mendatar.
 // Menu berdiri sendiri; 20 template sendiri (templates.ts), bukan LetterLayouts karena bentuknya brosur lipat.
@@ -249,7 +249,7 @@ export default function UndanganYasinan() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={pageRef} className="w-max shadow-lg">
               <Lembar t={t} d={isi} k={k * pg.f * 0.86} pad={pad} W={pg.W} H={pg.H} />
             </div>

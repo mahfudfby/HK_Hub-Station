@@ -20,7 +20,7 @@ import { num, rupiah, terbilangRupiah } from '../../shared/lib/money';
 import FormSection, { NarrativeField } from '../../shared/components/FormSection';
 import { LampiranField, lampiranTeks } from './Lampiran';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Kontrak Kerja (PKWT): perjanjian kerja waktu tertentu dengan pasal-pasal yang bisa diedit,
 // termasuk daftar tugas & tanggung jawab (preset per posisi). Tata letak dari LetterLayouts.
@@ -531,7 +531,7 @@ export default function SuratKontrakKerja() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max flex flex-col gap-6">
               {pages}
             </div>

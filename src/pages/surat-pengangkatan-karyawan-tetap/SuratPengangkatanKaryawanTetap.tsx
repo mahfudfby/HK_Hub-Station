@@ -19,7 +19,7 @@ import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { num, rupiah, terbilangRupiah } from '../../shared/lib/money';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Keputusan Pengangkatan Karyawan Tetap: SK direksi yang mengangkat karyawan kontrak (PKWT) /
 // masa percobaan menjadi karyawan tetap (PKWTT), dengan menimbang/mengingat, diktum, gaji & hak-kewajiban.
@@ -452,7 +452,7 @@ export default function SuratPengangkatanKaryawanTetap() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max flex flex-col gap-6">
               {pages}
             </div>

@@ -16,7 +16,7 @@ import { removeBackground, useBgRemoved } from '../../shared/lib/removeBg';
 import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Peringatan (Teguran Pelanggaran): Surat peringatan / teguran atas pelanggaran karyawan (SP-1/2/3).
 // Menu berdiri sendiri (file, form & penyimpanan terpisah). Bahan bersama: kop & 20 template surat (LetterStyles),
@@ -394,7 +394,7 @@ export default function SuratPeringatan() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max shadow-lg">
               <Letter f={{ ...f, logo: logo.src, ttd: f.kosong ? '' : ttd.src, stempel: f.kosong ? '' : stempel.src, penandaLain: f.penandaLain.map((p, i) => ({ ...p, ttd: f.kosong ? '' : lain[i].src })) }} k={k * pg.f * 0.86} W={pg.W} H={pg.H} pf={pg.f} />
             </div>

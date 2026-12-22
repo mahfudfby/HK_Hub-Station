@@ -18,7 +18,7 @@ import { cached, translateAll } from '../lib/translate';
 import { buildCvDocx } from '../lib/cvDocx';
 import { saveFile } from '../lib/saveFile';
 import TemplateRibbon from './TemplateRibbon';
-import { ExportMenu } from './ExportMenu';
+import { ExportFab, ExportMenu } from './ExportMenu';
 
 // Menu CV bersama (Creative & ATS): isian bahasa Indonesia, hasil bisa otomatis diterjemahkan ke Inggris.
 // 20 template per menu (CvTemplates). Banyak halaman: tiap kolom dipecah sendiri oleh usePagination.
@@ -196,7 +196,7 @@ export default function CvMenu({ mode }: { mode: 'creative' | 'ats' }) {
   );
   const unduh = (
     <>
-      <ExportMenu exporting={exporting} disabled={busy} onRun={run} />
+      <ExportMenu exporting={exporting} disabled={busy || docxBusy} onRun={(k) => (k === 'Word' ? unduhDocx() : run(k))} />
       <button type="button" onClick={cetakTeks} disabled={busy || printing || !!exporting} className="px-5 py-2 rounded-lg bg-emerald-700 text-white font-semibold disabled:opacity-60">
         {printing ? 'Menyiapkan…' : 'PDF Teks Asli (ATS)'}
       </button>
@@ -341,7 +341,7 @@ export default function CvMenu({ mode }: { mode: 'creative' | 'ats' }) {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy || docxBusy} onRun={(k) => (k === 'Word' ? unduhDocx() : run(k))} />
             <div ref={rootRef} className="w-max flex flex-col gap-6">
               {Array.from({ length: n }, (_, i) => {
                 const [a, b] = mainR[i] ?? [flows.main.length, flows.main.length];

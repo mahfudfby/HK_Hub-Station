@@ -16,7 +16,7 @@ import { orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
 import TemplateRibbon from '../../shared/components/TemplateRibbon';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Bahan bersama dua menu berdiri sendiri: Invoice Toko Online (/invoice-olshop) & Receipt Pesanan Toko Online (/receipt-olshop).
 // Dokumen milik penjual sendiri: identitas toko (logo + nama) diisi pengguna; tanpa merek/logo marketplace mana pun.
@@ -652,7 +652,7 @@ export default function OrderPage({ cfg }: { cfg: Cfg }) {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={ref} className="w-max shadow-lg">
               <OrderView d={{ ...d, logo: logo.src, ttd: ttd.src, stempel: stempel.src }} cfg={cfg} c={c} fs={fs} w={W} h={H} pad={pad} />
             </div>

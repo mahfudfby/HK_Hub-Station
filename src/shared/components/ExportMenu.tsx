@@ -1,15 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, FileText, Image, Printer } from 'lucide-react';
+import { ArrowDown, Download, FileText, FileType2, Image, Printer } from 'lucide-react';
 import { Spinner } from './Feedback';
 import type { ExportKind } from './LetterKit';
 import { QRIS_IMAGE_URL } from './QrisCard';
+
+type ExportProps = { exporting: boolean | '' | ExportKind; disabled?: boolean; onRun: (k: ExportKind) => void };
 
 const DETIK = 4;
 const PILIHAN = [
   { kind: 'PNG', label: 'Gambar', Icon: Image },
   { kind: 'PDF', label: 'PDF', Icon: FileText },
   { kind: 'Print', label: 'Print', Icon: Printer },
+] as const;
+const PILIHAN_MELAYANG = [
+  { kind: 'PDF', label: 'PDF', Icon: FileText },
+  { kind: 'PNG', label: 'Gambar', Icon: Image },
+  { kind: 'Word', label: 'Word', Icon: FileType2 },
 ] as const;
 
 // ===== SECTION: Pop-up QRIS + hitung mundur 4 titik sebelum unduhan dimulai =====
@@ -55,10 +62,50 @@ function QrisTunggu({ onDone, onCancel }: { onDone: () => void; onCancel: () => 
   );
 }
 
+// ===== SECTION: Tombol bulat melayang (kanan bawah, di atas tombol login) + barisan pilihan PDF / Gambar / Word =====
+// Dipasang di dalam <FitPreview> agar selalu ada di mode Isi Formulir maupun Edit Tampilan.
+export function ExportFab({ exporting, disabled, onRun }: ExportProps) {
+  const [open, setOpen] = useState(false);
+  const [tunggu, setTunggu] = useState<'' | ExportKind>('');
+  const sibuk = !!exporting;
+  const wadah = useRef<HTMLDivElement>(null);
+  const tombol = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const luar = (e: PointerEvent) => { if (!wadah.current?.contains(e.target as Node)) setOpen(false); };
+    // di document: Safari tidak memberi fokus ke tombol yang diklik, jadi onKeyDown pada wadah tidak menerima Escape
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); tombol.current?.focus(); } };
+    document.addEventListener('pointerdown', luar);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', luar); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
+  // portal: posisi fixed tidak terpengaruh transform/overflow panel induk
+  return createPortal(<>
+    <div ref={wadah} className="fixed bottom-[4.25rem] right-3 z-30 flex items-center gap-2 font-sans print:hidden">
+      {open && !sibuk && !disabled && (
+        <div role="group" aria-label="Pilih tipe unduhan" className="flex overflow-hidden rounded-full border-2 border-green-700 bg-white shadow-lg">
+          {PILIHAN_MELAYANG.map(({ kind, label, Icon }) => (
+            <button key={kind} type="button" onClick={() => { setOpen(false); tombol.current?.focus(); setTunggu(kind); }}
+              className="flex min-h-[44px] items-center gap-1.5 border-r border-gray-200 px-3 text-sm font-bold text-gray-800 last:border-r-0 hover:bg-green-50 [text-shadow:none]">
+              <Icon size={18} className="text-green-700 dark:text-green-400" aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <button ref={tombol} type="button" onClick={() => setOpen((v) => !v)} disabled={sibuk || disabled} aria-expanded={open}
+        aria-label={sibuk ? 'Memproses unduhan' : 'Unduh dokumen'} title="Unduh dokumen"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-green-800 bg-green-700 text-white shadow-lg hover:bg-green-800 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
+        {sibuk ? <Spinner /> : <ArrowDown size={22} aria-hidden="true" />}
+      </button>
+    </div>
+    {tunggu && <QrisTunggu onDone={() => { setTunggu(''); onRun(tunggu); }} onCancel={() => setTunggu('')} />}
+  </>, document.body);
+}
+
 // ===== SECTION: Tombol DOWNLOAD + menu pilihan =====
-export function ExportMenu({ exporting, disabled, onRun }: {
-  exporting: boolean | '' | ExportKind; disabled?: boolean; onRun: (k: ExportKind) => void;
-}) {
+export function ExportMenu({ exporting, disabled, onRun }: ExportProps) {
   const [open, setOpen] = useState(false);
   const [tunggu, setTunggu] = useState<'' | ExportKind>('');
   const sibuk = !!exporting;

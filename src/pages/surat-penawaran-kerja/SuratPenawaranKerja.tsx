@@ -19,7 +19,7 @@ import { ROMAN, orRandomNo, randomDocNo } from '../../shared/lib/docNumber';
 import { num, rupiah } from '../../shared/lib/money';
 import FormSection from '../../shared/components/FormSection';
 import KontakFields from '../../shared/components/KontakFields';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Penawaran Kerja (Offer Letter): penawaran resmi HRD kepada kandidat terpilih berisi posisi,
 // status kerja, kompensasi (gaji pokok + tunjangan, total otomatis), benefit & batas konfirmasi.
@@ -338,7 +338,7 @@ export default function SuratPenawaranKerja() {
             </>)}
           </div>
 
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <div ref={letterRef} className="w-max flex flex-col gap-6">
               {pages}
             </div>

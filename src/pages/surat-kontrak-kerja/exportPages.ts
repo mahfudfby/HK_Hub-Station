@@ -8,6 +8,7 @@ import { isStaleChunkError, reloadForNewVersion } from '../../shared/lib/staleCh
 // Ekspor dokumen banyak halaman (versi multi-halaman dari exportPage di LetterKit):
 // PDF = satu file, satu halaman per lembar; PNG = satu file per halaman (-hal1, -hal2…); Print = semua halaman.
 async function exportPages(pages: HTMLElement[], kind: ExportKind, fileName: string, paper: Paper, scale = 3) {
+  if (kind === 'Word') return (await import('../../shared/lib/pageDocx')).savePageDocx(pages, paper, fileName);
   await fontsReady();
   const { default: html2canvas } = await import('html2canvas');
   const canvases: HTMLCanvasElement[] = [];
@@ -91,7 +92,7 @@ export function usePagesExport(getPages: () => HTMLElement[], fileName: string, 
     try {
       const pages = getPages();
       await exportPages(pages, kind, fileName, paper);
-      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : kind === 'PNG' ? `${pages.length} file PNG (${fileName}-hal1…) berhasil diunduh.` : `${fileName}.pdf (${pages.length} halaman) berhasil diunduh.`);
+      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : kind === 'PNG' ? `${pages.length} file PNG (${fileName}-hal1…) berhasil diunduh.` : `${fileName}.${kind === 'Word' ? 'docx' : 'pdf'} (${pages.length} halaman) berhasil diunduh.`);
     } catch (err: any) {
       if (isStaleChunkError(err) && reloadForNewVersion()) {
         notify('info', 'Aplikasi baru saja diperbarui. Memuat ulang… lalu tekan Unduh sekali lagi.');

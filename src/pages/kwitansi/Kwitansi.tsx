@@ -29,7 +29,7 @@ import {
   type KwitansiData,
 } from './types';
 import { TEMPLATES } from './templates';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 export default function Kwitansi() {
   const [f, setF] = useState<KwitansiData>(() => {
@@ -466,7 +466,7 @@ export default function Kwitansi() {
             canvas={canvas}
             onCanvasChange={setCanvas}
             showModeToggle={true}
-          >
+          ><ExportFab exporting={exporting} onRun={run} />
             <div
               ref={letterRef}
               className="bg-white shadow-2xl transition-all duration-150 mx-auto"

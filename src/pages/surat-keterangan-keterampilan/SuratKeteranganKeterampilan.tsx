@@ -17,7 +17,7 @@ import { useGoogleFonts } from '../../shared/lib/fonts';
 import { TEMPLATES, getTpl } from './templates';
 import { BoxCtx, Hal1, Hal2, rootStyle, type Cert } from './Render';
 import TemplateRibbon from '../../shared/components/TemplateRibbon';
-import { ExportMenu } from '../../shared/components/ExportMenu';
+import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 
 // Surat Keterangan Keterampilan: sertifikat keterampilan kerja 2 halaman (landscape).
 // Halaman 1 = sertifikat (kop, nama, kualifikasi, nomor registrasi, masa berlaku, QR, foto, penetapan);
@@ -250,7 +250,7 @@ export default function SuratKeteranganKeterampilan() {
           </div>
 
           <div className="min-w-0 space-y-3">
-          <FitPreview>
+          <FitPreview><ExportFab exporting={exporting} disabled={busy} onRun={run} />
             <BoxCtx.Provider value={{ W: pg.W, H: pg.H, fs }}>
             <div ref={pagesRef} className="w-max flex flex-col gap-6">
               <div data-page className="shadow-lg" style={pageBox}><div style={rootStyle(t, fs)}><Hal1 t={t} d={d} /></div></div>
