@@ -102,14 +102,17 @@ Pengguna memilih template lewat dropdown, data tidak berubah saat ganti template
 - **Wajib ekspor PDF, PNG, dan Print** (semua menu sudah punya ketiganya).
   Surat: `useLetterExport` dari `shared/components/LetterKit` + `<ExportMenu exporting disabled onRun={run} />` dari
   `shared/components/ExportMenu`: SATU tombol hijau menyala "DOWNLOAD Here !" berisi pilihan Gambar (PNG), PDF, Print.
-  Gambar, PDF & Word selalu lewat pop-up QRIS + hitung mundur 4 titik; Print langsung. Jangan membuat tombol unduh terpisah.
-  **Tombol bulat melayang** (panah ke bawah, kanan bawah; PDF / Gambar / Word) WAJIB ada di semua menu: `<ExportFab />` dari file yang sama,
+  Alur Gambar, PDF & Word: pop-up QRIS + animasi "Sedang memproses" (minimal 4 detik), lalu pop-up hasil `ShareSheet` (Bagikan / Simpan); Print langsung.
+  `onRun` WAJIB mengembalikan Promise pembuatan file dan file diserahkan lewat `saveFile()` (tidak langsung mengunduh). Pop-up baru memakai `Popup`. Jangan membuat tombol unduh terpisah.
+  **Tombol bulat melayang** (panah ke bawah, kanan bawah; membuka pop-up tengah layar pilihan PDF / Gambar / Word) WAJIB ada di semua menu: `<ExportFab />` dari file yang sama,
   props sama dengan `ExportMenu`, ditaruh tepat di dalam `<FitPreview>` agar tampil di mode Isi Formulir maupun Edit Tampilan.
   Jadi `onRun` WAJIB menangani `'Word'`: `useLetterExport` & `usePagesExport` sudah otomatis; handler sendiri memanggil
   `savePageDocx(pages, paper, fileName)` dari `shared/lib/pageDocx.ts` (contoh: Slip Gaji, SPBU). Menu CV memakai `buildCvDocx`.
   Hasil `pageDocx`: gambar latar tanpa teks + satu Text Box per baris teks (bisa diedit), berlaku untuk semua template.
   Huruf Arab, font kaligrafi, dan teks miring/transparan sengaja tetap gambar. Setelah mengubah konverter: buka hasilnya di Word asli dan bandingkan dengan PNG.
   Thermal: `ThermalNota` / `ThermalStruk` (PNG 384px untuk 58mm, 576px untuk 80mm, siap RawBT).
+- Batasan html2canvas (PDF/PNG): jangan pakai `underline` pada judul/nama (garis menembus huruf; pakai `border-b`) dan `writing-mode` (pakai `-rotate-90`).
+  Halaman wajib setinggi kertas persis, bila tidak PDF meregang. Template dengan ukuran huruf tetap: ubah ukuran halaman, bukan huruf (contoh `Kwitansi.tsx`).
 - Tema bawaan = TERANG (skrip di `index.html`, tidak mengikuti sistem); gelap hanya bila pengguna memilihnya (`hk:tema`).
 - Data form disimpan di `localStorage` dengan `const STORAGE_KEY = '<slug>:v1';`
   (naikkan `v2` bila bentuk data berubah).

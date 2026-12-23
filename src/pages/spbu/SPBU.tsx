@@ -7,6 +7,7 @@ import { ExportFab, ExportMenu } from '../../shared/components/ExportMenu';
 import { CanvasPanel, ModeTabs, useCanvasMode } from '../../shared/components/CanvasMode';
 import { Toast } from '../../shared/components/Feedback';
 import { canvasToBlob, saveFile } from '../../shared/lib/saveFile';
+import { printImage } from '../../shared/lib/printImage';
 import FitPreview, { unfitPreview } from '../../shared/components/FitPreview';
 import BgToggle from '../../shared/components/BgToggle';
 import SharedGallery, { GaleriLipat } from '../../shared/components/SharedGallery';
@@ -1027,40 +1028,7 @@ const App = () => {
         displayFeedback('Menyiapkan cetakan...', 'loading');
         try {
             const canvas = await generateCanvas();
-            const imgData = canvas.toDataURL('image/png');
-            const printW = paperMm.w;
-            const printH = paperDef.roll ? 'auto' : `${paperMm.h}mm`;
-            
-            const win = window.open('', '_blank');
-            if (!win) throw new Error('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.');
-            win.document.write(`
-                <html>
-                    <head>
-                        <title>Cetak Nota</title>
-                        <style>
-                            body { margin: 0; padding: 0; background-color: #eee; display: flex; justify-content: center; }
-                            img { max-width: 100%; height: auto; display: block; }
-                            @media print {
-                                @page { size: ${printW}mm ${printH}; margin: 0mm; }
-                                body { 
-                                    margin: 0; 
-                                    width: ${printW}mm;    
-                                    background-color: transparent;
-                                    display: block; 
-                                }
-                                .print-container { width: 100%; margin: 0; }
-                                img { width: 100%; image-rendering: pixelated; }
-                            }
-                        </style>
-                    </head>
-                    <body onload="window.print();window.close()">
-                        <div class="print-container">
-                            <img src="${imgData}" alt="Nota Transaksi" />
-                        </div>
-                    </body>
-                </html>
-            `);
-            win.document.close();
+            await printImage(canvas.toDataURL('image/png'), 'Cetak Nota', { w: `${paperMm.w}mm`, h: paperDef.roll ? undefined : `${paperMm.h}mm` });
             displayFeedback('Jendela cetak dibuka.', 'success');
         } catch (e) { 
             console.error('Print Error:', e);

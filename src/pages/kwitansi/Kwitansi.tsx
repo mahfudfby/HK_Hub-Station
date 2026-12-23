@@ -67,17 +67,20 @@ export default function Kwitansi() {
   const letterRef = useRef<HTMLDivElement>(null);
   const k = useFitScale(
     f.skala / 100,
-    () => letterRef.current?.firstElementChild as HTMLElement,
+    () => letterRef.current,
     true,
     [f],
   );
+  // Template memakai ukuran huruf tetap, jadi yang diubah ukuran halamannya (rasio kertas tetap); ekspor memetakannya ke kertas.
+  const z = pg.f * k;
 
   const fileName = `kwitansi-${(f.nomor || 'resmi').replace(/[^\w-]+/g, '-').toLowerCase()}`;
   const { exporting, run } = useLetterExport(
-    () => letterRef.current!.firstElementChild as HTMLElement,
+    () => letterRef.current!,
     fileName,
     notify,
     pg.paper,
+    3 * z, // resolusi cetak tetap 288 DPI
   );
 
   // Template terpilih
@@ -469,14 +472,14 @@ export default function Kwitansi() {
           ><ExportFab exporting={exporting} onRun={run} />
             <div
               ref={letterRef}
-              className="bg-white shadow-2xl transition-all duration-150 mx-auto"
+              className="grid grid-cols-1 bg-white shadow-2xl mx-auto"
               style={{
-                width: `${pg.W}px`,
-                minHeight: `${pg.H}px`,
-                fontSize: `${(f.skala / 100) * 14 * pg.f * k}px`,
+                width: `${Math.round(pg.W / z)}px`,
+                height: `${Math.round(pg.H / z)}px`,
+                gridTemplateRows: 'minmax(max-content, 1fr)', // setinggi kertas; isi berlebih terdeteksi useFitScale
               }}
             >
-              {currentTemplate.render({ d: f, scaleFactor: pg.f * k })}
+              {currentTemplate.render({ d: f, scaleFactor: z })}
             </div>
           </FitPreview>
         </div>

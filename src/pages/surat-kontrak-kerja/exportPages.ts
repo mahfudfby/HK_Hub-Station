@@ -92,7 +92,7 @@ export function usePagesExport(getPages: () => HTMLElement[], fileName: string, 
     try {
       const pages = getPages();
       await exportPages(pages, kind, fileName, paper);
-      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : kind === 'PNG' ? `${pages.length} file PNG (${fileName}-hal1…) berhasil diunduh.` : `${fileName}.${kind === 'Word' ? 'docx' : 'pdf'} (${pages.length} halaman) berhasil diunduh.`);
+      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : kind === 'PNG' ? `${pages.length} file PNG (${fileName}-hal1…) berhasil dibuat.` : `${fileName}.${kind === 'Word' ? 'docx' : 'pdf'} (${pages.length} halaman) berhasil dibuat.`);
     } catch (err: any) {
       if (isStaleChunkError(err) && reloadForNewVersion()) {
         notify('info', 'Aplikasi baru saja diperbarui. Memuat ulang… lalu tekan Unduh sekali lagi.');
