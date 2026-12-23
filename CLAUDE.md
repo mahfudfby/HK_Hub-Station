@@ -103,7 +103,7 @@ Pengguna memilih template lewat dropdown, data tidak berubah saat ganti template
   Surat: `useLetterExport` dari `shared/components/LetterKit` + `<ExportMenu exporting disabled onRun={run} />` dari
   `shared/components/ExportMenu`: SATU tombol hijau menyala "DOWNLOAD Here !" berisi pilihan Gambar (PNG), PDF, Print.
   Alur Gambar, PDF & Word: pop-up QRIS + animasi "Sedang memproses" (minimal 4 detik), lalu pop-up hasil `ShareSheet` (Bagikan / Simpan); Print langsung.
-  `onRun` WAJIB mengembalikan Promise pembuatan file dan file diserahkan lewat `saveFile()` (tidak langsung mengunduh). Pop-up baru memakai `Popup`. Jangan membuat tombol unduh terpisah.
+  `onRun` WAJIB mengembalikan Promise pembuatan file dan file diserahkan lewat `saveFile()` (tidak langsung mengunduh). Pop-up baru memakai `Popup` + kelas `pop-*` di `index.css` (isi dibungkus `.pop-isi`; animasi berulang hanya transform & opacity). Jangan membuat tombol unduh terpisah.
   **Tombol bulat melayang** (panah ke bawah, kanan bawah; membuka pop-up tengah layar pilihan PDF / Gambar / Word) WAJIB ada di semua menu: `<ExportFab />` dari file yang sama,
   props sama dengan `ExportMenu`, ditaruh tepat di dalam `<FitPreview>` agar tampil di mode Isi Formulir maupun Edit Tampilan.
   Jadi `onRun` WAJIB menangani `'Word'`: `useLetterExport` & `usePagesExport` sudah otomatis; handler sendiri memanggil
