@@ -319,7 +319,7 @@ button.pop-baris, button.pop-baris:not(:disabled):hover {
   display: grid; place-items: center; width: 56px; height: 56px; margin-inline: auto;
   border: 1px solid var(--emas); border-radius: 50%; color: var(--emas);
 }
-.pop-centang path, .proses-selesai .proses-kertas path { stroke-dasharray: 24; animation: centang 480ms 220ms ease-out both; }
+.pop-centang path, .mesin-selesai .gear-tengah > .lucide path { stroke-dasharray: 24; animation: centang 480ms 220ms ease-out both; }
 @keyframes centang { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 
 /* Ajakan + hati yang terbang saat diketuk */
@@ -331,26 +331,51 @@ button.terima-kasih, button.terima-kasih:not(:disabled):hover { position: relati
 @keyframes hati-terbang {
   0% { opacity: 0; transform: translate(-50%, 10px) scale(.4); }
   25% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -110px) scale(1.1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) scale(1.1); }
 }
 
-/* Proses: baris dokumen tertulis berulang, garis maju melambat; penuh + centang saat file jadi */
-.proses { margin-top: .75rem; }
-.proses-kertas {
-  position: relative; display: flex; flex-direction: column; justify-content: center; gap: 7px;
-  width: 46px; height: 58px; margin-inline: auto; padding: 0 9px;
-  border: 1px solid var(--emas); border-radius: 5px; animation: kertas-apung 2.4s ease-in-out infinite;
+/* Proses (AnimasiProses.tsx): puzzle menyusun seluruh kartu, gear menonjol keluar tepi.
+   Urutan lapisan: keping < gear < isi < QRIS, jadi QRIS tidak pernah tertutup. */
+.mesin { position: relative; }
+.mesin-latar { position: absolute; inset: 0; overflow: hidden; border-radius: 19px; }
+/* Layar pendek: pop-up perlu digulir, jadi hiasan dipotong di tepi kartu */
+@media (min-height: 600px) {
+  .pop:has(.mesin), .pop:has(.mesin) .mesin-latar { overflow: visible; }
 }
-.proses-kertas i { height: 2px; background: var(--emas); transform-origin: left; animation: baris-tulis 1.8s ease-in-out infinite both; }
-.proses-kertas i:nth-of-type(4) { width: 60%; }
-.proses-kertas svg { position: absolute; inset: 0; margin: auto; color: var(--emas); opacity: 0; }
-.proses-garis { height: 2px; margin-top: 1rem; background: var(--garis); overflow: hidden; }
+.mesin .pop-isi { position: relative; pointer-events: none; }
+.mesin .pop-isi > :is(img, button) { pointer-events: auto; }
+.pop-qris { position: relative; z-index: 2; }
+
+.keping { position: absolute; overflow: visible; cursor: pointer; animation: keping-pasang 5s cubic-bezier(.3, .9, .3, 1) infinite both; }
+.keping path { fill: #152F26; stroke: rgb(220 196 143 / 0.38); stroke-width: 1; }
+.keping-terang path { fill: #1D4033; }
+@keyframes keping-pasang {
+  0%, 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.7); }
+  10%, 94% { opacity: 1; }
+  28% { transform: scale(1.06); }
+  32%, 82% { opacity: 1; transform: none; }
+}
+
+.gear { display: block; flex: none; cursor: pointer; animation: spin 6s linear infinite; }
+.gear path { fill: var(--emas); stroke: #10231C; stroke-width: .25; }
+.gear-redup path { fill: #8F7B4C; }
+.gear-tepi { position: absolute; transform: translate(-50%, -50%); }
+.gear-proses { display: flex; align-items: center; justify-content: center; margin-top: .5rem; }
+.gear-proses .gear { pointer-events: auto; }
+.gear-tengah { position: relative; }
+.gear-tengah > .lucide { position: absolute; inset: 0; margin: auto; padding: 5px; border-radius: 50%; background: #10231C; color: var(--emas); opacity: 0; box-sizing: content-box; }
+
+/* Alas polos di balik tulisan agar tetap terbaca di atas garis puzzle */
+.mesin button.pop-teks, .mesin button.pop-teks:not(:disabled):hover, .proses-status { width: fit-content; margin-inline: auto; padding-inline: 1rem; border-radius: 999px; background: #10231C; }
+.proses-status { margin-top: .5rem; padding-block: .375rem .5rem; font-size: .875rem; }
+.proses-garis { display: block; height: 2px; margin-top: .375rem; background: var(--garis); overflow: hidden; }
 .proses-garis i { display: block; height: 100%; background: var(--emas); transform-origin: left; transform: scaleX(.94); animation: garis-maju 7s cubic-bezier(.1, .7, .3, 1) both; }
-.proses-selesai .proses-kertas i { animation: none; opacity: 0; }
-.proses-selesai .proses-kertas svg { opacity: 1; }
-.proses-selesai .proses-garis i { animation: none; transform: none; }
-@keyframes kertas-apung { 50% { transform: translateY(-4px); } }
-@keyframes baris-tulis { 0% { transform: scaleX(0); opacity: 1; } 45%, 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+.mesin-selesai .keping { animation: keping-kunci 450ms ease-out; }
+.mesin-selesai .keping path { stroke: var(--emas); }
+.mesin-selesai .proses-garis i { animation: none; transform: none; }
+.mesin-selesai .gear-tengah > .lucide { opacity: 1; }
+@keyframes keping-kunci { 40% { transform: scale(1.08); } }
 @keyframes garis-maju { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .pop, .pop *, .pop::backdrop { animation: none !important; }
