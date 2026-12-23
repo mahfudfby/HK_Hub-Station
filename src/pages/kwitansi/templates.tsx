@@ -46,10 +46,10 @@ function MeteraiBox({ compact = false }: { compact?: boolean }) {
 }
 
 // Komponen Pembantu: Stempel Lunas Grafis
-function LunasBadge({ rotated = true }: { rotated?: boolean }) {
+function LunasBadge({ rotated = true, compact = false }: { rotated?: boolean; compact?: boolean }) {
   return (
     <div
-      className={`inline-block border-4 border-red-600 text-red-600 font-black tracking-widest px-4 py-1 rounded-md uppercase select-none opacity-85 ${
+      className={`inline-block border-4 border-red-600 text-red-600 font-black tracking-widest whitespace-nowrap ${compact ? 'px-1' : 'px-4'} py-1 rounded-md uppercase select-none opacity-85 ${
         rotated ? '-rotate-12' : ''
       }`}
       style={{ letterSpacing: '0.25em' }}
@@ -462,7 +462,7 @@ function RenderVoucherKas({ d }: TemplateRenderProps) {
       {/* 3 Kolom Pengesahan Akuntansi */}
       <div className="mt-4">
         <div className="grid grid-cols-3 border border-gray-700 text-center text-xs divide-x divide-gray-700">
-          <div className="p-2 flex flex-col justify-between h-28">
+          <div className="p-2 flex flex-col justify-between min-h-[112px]">
             <div className="font-bold text-gray-700">Penyetor / Pembayar</div>
             <div className="h-16 flex items-center justify-center">
               {d.ttdPenyetor && (
@@ -474,7 +474,7 @@ function RenderVoucherKas({ d }: TemplateRenderProps) {
             </div>
           </div>
 
-          <div className="p-2 flex flex-col justify-between h-28">
+          <div className="p-2 flex flex-col justify-between min-h-[112px]">
             <div className="font-bold text-gray-700">Kasir / Penerima</div>
             <div className="h-16 flex items-center justify-center relative">
               {d.pakaiMeterai && (
@@ -502,10 +502,10 @@ function RenderVoucherKas({ d }: TemplateRenderProps) {
             <div className="border-t border-gray-400 pt-1 font-semibold">{d.namaPenerima}</div>
           </div>
 
-          <div className="p-2 flex flex-col justify-between h-28">
+          <div className="p-2 flex flex-col justify-between min-h-[112px]">
             <div className="font-bold text-gray-700">Mengetahui / Verifikasi</div>
             <div className="h-16 flex items-center justify-center">
-              {d.statusLunas && <LunasBadge rotated={false} />}
+              {d.statusLunas && <LunasBadge rotated={false} compact />}
             </div>
             <div className="border-t border-gray-400 pt-1 font-semibold">Bagian Akuntansi</div>
           </div>

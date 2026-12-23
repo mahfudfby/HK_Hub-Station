@@ -1,13 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowDown, Download, FileText, FileType2, Image, Printer } from 'lucide-react';
+import { tampungFile, tawarkanFile } from '../lib/saveFile';
 import { Spinner } from './Feedback';
 import type { ExportKind } from './LetterKit';
+import Popup from './Popup';
 import { QRIS_IMAGE_URL } from './QrisCard';
 
-type ExportProps = { exporting: boolean | '' | ExportKind; disabled?: boolean; onRun: (k: ExportKind) => void };
+type ExportProps = { exporting: boolean | '' | ExportKind; disabled?: boolean; onRun: (k: ExportKind) => unknown }; // onRun wajib mengembalikan Promise pembuatan file
 
 const DETIK = 4;
+const TOMBOL_BATAL = 'mt-3 min-h-[44px] w-full rounded-lg border border-gray-400 bg-white text-sm font-bold text-gray-800 hover:bg-gray-100';
 const PILIHAN = [
   { kind: 'PNG', label: 'Gambar', Icon: Image },
   { kind: 'PDF', label: 'PDF', Icon: FileText },
@@ -19,95 +22,76 @@ const PILIHAN_MELAYANG = [
   { kind: 'Word', label: 'Word', Icon: FileType2 },
 ] as const;
 
-// ===== SECTION: Pop-up QRIS + hitung mundur 4 titik sebelum unduhan dimulai =====
-function QrisTunggu({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
-  const [sisa, setSisa] = useState(DETIK);
+const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  useEffect(() => {
-    if (sisa === 0) return onDone();
-    const t = setTimeout(() => setSisa(sisa - 1), 1000);
-    return () => clearTimeout(t);
-  }, [sisa]); // eslint-disable-line react-hooks/exhaustive-deps
+// ===== SECTION: Alur pop-up: (pilih jenis) lalu QRIS + animasi proses; hasilnya ditampilkan <ShareSheet> =====
+function useUnduh(onRun: ExportProps['onRun']) {
+  const [langkah, setLangkah] = useState<'' | 'pilih' | 'proses'>('');
+  const sesi = useRef(0); // berubah saat dibatalkan atau halaman ditinggalkan: hasil proses lama diabaikan
+  useEffect(() => () => { sesi.current++; }, []);
 
-  // <dialog> bawaan: fokus terkurung di pop-up, Escape membatalkan, fokus kembali setelah ditutup (WCAG 2.1.2 & 2.4.3)
-  const ref = useRef<HTMLDialogElement>(null);
-  // layout effect: ditutup saat elemen masih di halaman, agar fokus benar-benar kembali
-  useLayoutEffect(() => {
-    const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
+  const tutup = () => { sesi.current++; setLangkah(''); };
+  const mulai = async (kind: ExportKind) => {
+    const id = ++sesi.current;
+    setLangkah('proses');
+    const minimal = jeda(DETIK * 1000); // QRIS tampil minimal selama ini walau file sudah jadi
+    await jeda(150); // pop-up tergambar dulu; pembuatan file menahan browser sesaat
+    if (id !== sesi.current) return;
+    const files = await tampungFile(() => onRun(kind));
+    if (files.length) await minimal; // kosong = gagal; pesannya sudah tampil di Toast halaman
+    if (id !== sesi.current) return;
+    setLangkah('');
+    if (files.length) tawarkanFile(files);
+  };
 
-  return createPortal(
-    <dialog ref={ref} aria-label="Menyiapkan unduhan" onCancel={(e) => { e.preventDefault(); onCancel(); }}
-      className="w-[calc(100%-2rem)] max-w-[260px] rounded-2xl bg-transparent p-0 backdrop:bg-black/70">
-      <div className="rounded-2xl bg-white p-3 text-center shadow-2xl">
-        <img src={QRIS_IMAGE_URL} alt="Kode QRIS" className="mx-auto max-h-[45vh] min-h-[140px] w-full rounded-lg object-contain" />
-        <p className="unduh-ambang mt-3 whitespace-nowrap text-[13px] font-extrabold text-green-800 [text-shadow:none]">Jangan Lupa Ber-terimakasih</p>
-        <div className="mt-2 flex justify-center gap-3" aria-hidden="true">
-          {Array.from({ length: DETIK }, (_, i) => (
-            <span key={i} className={`h-4 w-4 rounded-full border-2 border-green-700 ${i < sisa ? 'bg-green-700' : 'bg-transparent'}`} />
-          ))}
-        </div>
-        {/* teks hitung mundur tidak diumumkan tiap detik; pengumuman sekali lewat label di bawah */}
-        <p className="mt-2 text-sm font-medium text-gray-700 [text-shadow:none]">Unduhan dimulai dalam {sisa} detik</p>
-        <p role="status" className="sr-only">Unduhan dimulai otomatis dalam {DETIK} detik</p>
-        <button type="button" onClick={onCancel} autoFocus
-          className="mt-2 min-h-[44px] w-full rounded-lg border border-gray-400 bg-white text-sm font-bold text-gray-800 [text-shadow:none]">
-          Batal
-        </button>
+  const popup = langkah === 'pilih' ? (
+    <Popup key="pilih" label="Pilih jenis download" onClose={tutup} tutupDiLuar>
+      <h2 className="text-lg font-extrabold">Pilih Jenis Download</h2>
+      <div className="mt-3 space-y-2">
+        {PILIHAN_MELAYANG.map(({ kind, label, Icon }, i) => (
+          <button key={kind} type="button" autoFocus={!i} onClick={() => mulai(kind)}
+            className="flex min-h-[52px] w-full items-center gap-3 rounded-xl border-2 border-green-700 bg-white px-5 text-base font-bold text-gray-800 hover:bg-green-50">
+            <Icon size={22} className="text-green-700" aria-hidden="true" /> {label}
+          </button>
+        ))}
       </div>
-    </dialog>,
-    document.body,
+      <button type="button" onClick={tutup} className={TOMBOL_BATAL}>Batal</button>
+    </Popup>
+  ) : langkah === 'proses' && (
+    <Popup key="proses" label="Sedang memproses unduhan" onClose={tutup}>
+      <img src={QRIS_IMAGE_URL} alt="Kode QRIS" className="mx-auto max-h-[45vh] min-h-[140px] w-full rounded-lg object-contain" />
+      <p className="unduh-ambang mt-3 whitespace-nowrap text-sm font-extrabold text-green-800">Jangan Lupa Berterimakasih</p>
+      <div className="mt-3 flex justify-center gap-2" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => <span key={i} className="unduh-titik h-3.5 w-3.5 rounded-full bg-green-700" style={{ animationDelay: `${i * 0.15}s` }} />)}
+      </div>
+      <p role="status" className="mt-2 text-sm font-bold text-gray-700">Sedang memproses…</p>
+      <button type="button" onClick={tutup} autoFocus className={TOMBOL_BATAL}>Batal</button>
+    </Popup>
   );
+  return { buka: () => setLangkah('pilih'), mulai, popup };
 }
 
-// ===== SECTION: Tombol bulat melayang (kanan bawah, di atas tombol login) + barisan pilihan PDF / Gambar / Word =====
+// ===== SECTION: Tombol bulat melayang (kanan bawah, di atas tombol login), membuka pop-up pilihan PDF / Gambar / Word =====
 // Dipasang di dalam <FitPreview> agar selalu ada di mode Isi Formulir maupun Edit Tampilan.
 export function ExportFab({ exporting, disabled, onRun }: ExportProps) {
-  const [open, setOpen] = useState(false);
-  const [tunggu, setTunggu] = useState<'' | ExportKind>('');
+  const { buka, popup } = useUnduh(onRun);
   const sibuk = !!exporting;
-  const wadah = useRef<HTMLDivElement>(null);
-  const tombol = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const luar = (e: PointerEvent) => { if (!wadah.current?.contains(e.target as Node)) setOpen(false); };
-    // di document: Safari tidak memberi fokus ke tombol yang diklik, jadi onKeyDown pada wadah tidak menerima Escape
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); tombol.current?.focus(); } };
-    document.addEventListener('pointerdown', luar);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', luar); document.removeEventListener('keydown', esc); };
-  }, [open]);
 
   // portal: posisi fixed tidak terpengaruh transform/overflow panel induk
   return createPortal(<>
-    <div ref={wadah} className="fixed bottom-[4.25rem] right-3 z-30 flex items-center gap-2 font-sans print:hidden">
-      {open && !sibuk && !disabled && (
-        <div role="group" aria-label="Pilih tipe unduhan" className="flex overflow-hidden rounded-full border-2 border-green-700 bg-white shadow-lg">
-          {PILIHAN_MELAYANG.map(({ kind, label, Icon }) => (
-            <button key={kind} type="button" onClick={() => { setOpen(false); tombol.current?.focus(); setTunggu(kind); }}
-              className="flex min-h-[44px] items-center gap-1.5 border-r border-gray-200 px-3 text-sm font-bold text-gray-800 last:border-r-0 hover:bg-green-50 [text-shadow:none]">
-              <Icon size={18} className="text-green-700 dark:text-green-400" aria-hidden="true" /> {label}
-            </button>
-          ))}
-        </div>
-      )}
-      <button ref={tombol} type="button" onClick={() => setOpen((v) => !v)} disabled={sibuk || disabled} aria-expanded={open}
-        aria-label={sibuk ? 'Memproses unduhan' : 'Unduh dokumen'} title="Unduh dokumen"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-green-800 bg-green-700 text-white shadow-lg hover:bg-green-800 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
-        {sibuk ? <Spinner /> : <ArrowDown size={22} aria-hidden="true" />}
-      </button>
-    </div>
-    {tunggu && <QrisTunggu onDone={() => { setTunggu(''); onRun(tunggu); }} onCancel={() => setTunggu('')} />}
+    <button type="button" onClick={buka} disabled={sibuk || disabled} aria-haspopup="dialog"
+      aria-label={sibuk ? 'Memproses unduhan' : 'Unduh dokumen'} title="Unduh dokumen"
+      className="fixed bottom-[4.25rem] right-3 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-green-800 bg-green-700 text-white shadow-lg hover:bg-green-800 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 print:hidden">
+      {sibuk ? <Spinner /> : <ArrowDown size={22} aria-hidden="true" />}
+    </button>
+    {popup}
   </>, document.body);
 }
 
 // ===== SECTION: Tombol DOWNLOAD + menu pilihan =====
 export function ExportMenu({ exporting, disabled, onRun }: ExportProps) {
   const [open, setOpen] = useState(false);
-  const [tunggu, setTunggu] = useState<'' | ExportKind>('');
+  const { mulai, popup } = useUnduh(onRun);
   const sibuk = !!exporting;
   const tombol = useRef<HTMLButtonElement>(null);
 
@@ -116,7 +100,7 @@ export function ExportMenu({ exporting, disabled, onRun }: ExportProps) {
     tombol.current?.focus(); // fokus tidak hilang saat menu ditutup (pop-up mengembalikannya ke sini)
     // Print langsung: jendela cetak sebagian browser hanya boleh dibuka dari klik pengguna
     if (kind === 'Print') onRun(kind);
-    else setTunggu(kind);
+    else mulai(kind);
   };
 
   return (
@@ -137,7 +121,7 @@ export function ExportMenu({ exporting, disabled, onRun }: ExportProps) {
           ))}
         </div>
       )}
-      {tunggu && <QrisTunggu onDone={() => { setTunggu(''); onRun(tunggu); }} onCancel={() => setTunggu('')} />}
+      {popup}
     </div>
   );
 }

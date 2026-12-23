@@ -155,7 +155,7 @@ export function useLetterExport(getPage: () => HTMLElement, fileName: string, no
     try {
       const page = getPage();
       await exportPage(page, kind, fileName, typeof paper === 'function' ? paper(page) : paper, scale);
-      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : `${fileName}.${kind === 'Word' ? 'docx' : kind.toLowerCase()} berhasil diunduh.`);
+      notify('success', kind === 'Print' ? 'Jendela cetak dibuka.' : `${fileName}.${kind === 'Word' ? 'docx' : kind.toLowerCase()} berhasil dibuat.`);
     } catch (err: any) {
       if (isStaleChunkError(err) && reloadForNewVersion()) {
         notify('info', 'Aplikasi baru saja diperbarui. Memuat ulang… lalu tekan Unduh sekali lagi.');

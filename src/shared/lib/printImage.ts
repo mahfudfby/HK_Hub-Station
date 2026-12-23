@@ -1,4 +1,4 @@
-// Ukuran kertas cetak, mis. { w: '210mm', h: '297mm' }. Tanpa h = tinggi mengikuti gambar.
+// Ukuran kertas cetak, mis. { w: '210mm', h: '297mm' }. Tanpa h = tinggi mengikuti gambar (w wajib mm).
 export type PaperSize = { w: string; h?: string };
 
 // Cetak satu gambar (hasil html2canvas) lewat iframe tersembunyi: tanpa pop-up, jalan di Chrome, Edge & Safari.
@@ -18,7 +18,7 @@ export function printImage(src: string, title = 'Cetak', paper?: PaperSize): Pro
     }
     const safeTitle = title.replace(/[<>&"]/g, '');
     const css = paper
-      ? `@page { size: ${paper.w} ${paper.h ?? 'auto'}; margin: 0; }
+      ? `@page { size: ${paper.w} ${paper.h ?? '297mm'}; margin: 0; }
          html, body { margin: 0; width: ${paper.w}; }
          img { display: block; width: ${paper.w}; height: ${paper.h ?? 'auto'}; }`
       : `@page { margin: 8mm; }
@@ -38,6 +38,8 @@ export function printImage(src: string, title = 'Cetak', paper?: PaperSize): Pro
 
     const img = doc.querySelector('img') as HTMLImageElement;
     img.onload = () => {
+      // kertas gulung: `size: 58mm auto` tidak sah di CSS dan diabaikan browser, jadi tingginya dihitung dari gambar
+      if (paper && !paper.h) doc.head.appendChild(doc.createElement('style')).textContent = `@page { size: ${paper.w} ${Math.ceil((parseFloat(paper.w) * img.naturalHeight) / img.naturalWidth) + 1}mm; }`;
       win.focus();
       win.print();
       resolve();
