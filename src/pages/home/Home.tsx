@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -256,6 +256,21 @@ export default function Home() {
     return list.filter((g) => g.apps.length > 0);
   }, [allAppItems, processItems, selectedCategory]);
 
+  // Scroll reveal: tiap `.reveal` memudar masuk dari bawah saat pertama kali terlihat
+  const isi = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+        const el = e.target as HTMLElement;
+        el.style.animationDelay = `${Math.min(i, 8) * 70}ms`; // yang muncul bersamaan tampil berurutan
+        el.dataset.tampil = '';
+        io.unobserve(el);
+      });
+    }, { threshold: 0.1 });
+    isi.current?.querySelectorAll('.reveal:not([data-tampil])').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [categoryGroups]);
+
   const totalMatchingApps = useMemo(() => {
     const nonFavGroups = categoryGroups.filter((g) => !g.isFavoriteCol);
     return nonFavGroups.reduce((acc, g) => acc + g.apps.length, 0);
@@ -265,7 +280,7 @@ export default function Home() {
     <div className="relative min-h-screen bg-gray-50/70 dark:bg-gray-950 px-4 py-8 text-gray-900 dark:text-gray-100 sm:px-6 sm:py-12 transition-colors duration-200">
       <AmbientBackground />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl">
+      <div ref={isi} className="relative z-10 mx-auto w-full max-w-7xl">
         {/* Material Header */}
         <MaterialHeader
           totalApps={allAppItems.length}
@@ -310,7 +325,7 @@ export default function Home() {
             return (
               <section key={group.key} className="space-y-4">
                 {/* Category Header */}
-                <div className="flex items-center justify-between pb-2.5 border-b border-gray-200 dark:border-gray-800">
+                <div className="reveal flex items-center justify-between pb-2.5 border-b border-gray-200 dark:border-gray-800">
                   <div className="flex items-center gap-2.5">
                     <div className={`p-2 rounded-xl ${group.badgeBg} ${group.badgeText}`}>
                       <Icon size={18} />
@@ -343,7 +358,7 @@ export default function Home() {
         </div>
 
         {/* Footer */}
-        <footer className="mt-16 pt-6 border-t border-gray-200 dark:border-gray-800 text-center text-xs text-gray-500 dark:text-gray-400">
+        <footer className="reveal mt-16 pt-6 border-t border-gray-200 dark:border-gray-800 text-center text-xs text-gray-500 dark:text-gray-400">
           HK Hub Station • Platform Generator Dokumen & Cetak Cepat
         </footer>
       </div>

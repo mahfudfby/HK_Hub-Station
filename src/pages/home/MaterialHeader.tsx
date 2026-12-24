@@ -93,7 +93,7 @@ export default function MaterialHeader({
   }, []);
 
   return (
-    <header className="mb-8 space-y-5">
+    <header className="reveal mb-8 space-y-5">
       {/* Top App Bar (Material 3 Style) */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-gray-200 dark:border-gray-800">
         <div className="flex items-center gap-3.5">
