@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowDown, Check, ChevronRight, Download, FileText, FileType2, Heart, Image, Printer } from 'lucide-react';
+import { ArrowDown, ChevronRight, Download, FileText, FileType2, Heart, Image, Printer } from 'lucide-react';
 import { tampungFile, tawarkanFile } from '../lib/saveFile';
+import AnimasiProses, { GearProses } from './AnimasiProses';
 import { Spinner } from './Feedback';
 import type { ExportKind } from './LetterKit';
 import Popup from './Popup';
@@ -21,6 +22,7 @@ const PILIHAN_MELAYANG = [
   { kind: 'Word', label: 'Word', ket: 'Teks bisa diedit lagi', Icon: FileType2 },
 ] as const;
 
+const fokusDiam = (b: HTMLButtonElement | null) => b?.focus({ preventScroll: true }); // layar pendek: QRIS tidak tergulir keluar
 const jeda = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ===== SECTION: Ajakan di bawah QRIS; setiap ketukan menerbangkan hati =====
@@ -31,7 +33,7 @@ function TerimaKasih() {
       <Heart size={16} strokeWidth={1.5} aria-hidden="true" /> Jangan Lupa Berterimakasih
       {ketuk > 0 && (
         <span key={ketuk} className="hati" aria-hidden="true">
-          {[-64, -30, 4, 36, 70].map((x, i) => <Heart key={x} size={12 + (i % 3) * 4} style={{ '--x': `${x}px`, animationDelay: `${i * 60}ms` } as CSSProperties} />)}
+          {[[-165, -30], [-100, 45], [-40, 85], [45, 80], [105, 40], [165, -25]].map(([x, y], i) => <Heart key={x} size={12 + (i % 3) * 4} style={{ '--x': `${x}px`, '--y': `${y}px`, animationDelay: `${i * 60}ms` } as CSSProperties} />)}
         </span>
       )}
     </button>
@@ -81,19 +83,15 @@ function useUnduh(onRun: ExportProps['onRun']) {
           <button type="button" onClick={tutup} className="pop-tombol pop-teks">Batal</button>
         </div>
       ) : (
-        <div key="proses" className="pop-isi">
-          <img src={QRIS_IMAGE_URL} alt="Kode QRIS" className="mx-auto max-h-[42vh] min-h-[140px] w-full rounded-xl bg-[#fff] object-contain p-2" />
-          <TerimaKasih />
-          <div className={`proses ${selesai ? 'proses-selesai' : ''}`} aria-hidden="true">
-            <div className="proses-kertas">
-              {[0, 1, 2, 3].map((i) => <i key={i} style={{ animationDelay: `${i * 0.18}s` }} />)}
-              <Check size={26} strokeWidth={2} />
-            </div>
-            <div className="proses-garis"><i /></div>
+        <AnimasiProses key="proses" selesai={selesai}>
+          <div className="pop-isi">
+            <img src={QRIS_IMAGE_URL} alt="Kode QRIS" className="pop-qris mx-auto max-h-[42vh] min-h-[140px] w-full rounded-xl bg-[#fff] object-contain p-2" />
+            <TerimaKasih />
+            <GearProses />
+            <p role="status" className="proses-status">{selesai ? 'Selesai' : 'Sedang memproses…'}<span className="proses-garis" aria-hidden="true"><i /></span></p>
+            <button type="button" onClick={tutup} ref={fokusDiam} className="pop-tombol pop-teks">Batal</button>
           </div>
-          <p role="status" className="mt-3 text-sm">{selesai ? 'Selesai' : 'Sedang memproses…'}</p>
-          <button type="button" onClick={tutup} autoFocus className="pop-tombol pop-teks">Batal</button>
-        </div>
+        </AnimasiProses>
       )}
     </Popup>
   );
