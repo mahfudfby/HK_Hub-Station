@@ -42,7 +42,7 @@ export default function MaterialCard({ app, onToggleFavorite, onCopyLink }: Mate
 
   const handleCardClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest('button')) {
+    if (target.closest('a, button')) { // tautan berpindah sendiri; tanpa ini riwayat tercatat dua kali
       return;
     }
     navigate(app.path);
@@ -51,7 +51,7 @@ export default function MaterialCard({ app, onToggleFavorite, onCopyLink }: Mate
   return (
     <div
       onClick={handleCardClick}
-      className="group relative flex flex-col justify-between rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/90 p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-md cursor-pointer"
+      className="reveal group relative flex flex-col justify-between rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800/90 p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-md cursor-pointer"
     >
       {/* Top Meta Row */}
       <div>
